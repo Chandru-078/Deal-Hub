@@ -51,6 +51,12 @@ export default function AdminLayout() {
                 + Add Product
               </Link>
               <Link
+                to="/admin/revenue"
+                className="text-xs font-semibold text-text-secondary hover:text-accent transition-colors no-underline"
+              >
+                Revenue
+              </Link>
+              <Link
                 to="/"
                 className="text-xs font-semibold text-text-muted hover:text-text-secondary transition-colors no-underline"
               >

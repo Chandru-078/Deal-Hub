@@ -20,30 +20,48 @@ import { supabase } from '../lib/supabase';
 export default function AdminDashboard() {
   // ---------- State ----------
   const [products, setProducts] = useState([]);  // Product list
+  const [revenueLogs, setRevenueLogs] = useState([]); // Revenue logs
+  const [revenueTableExists, setRevenueTableExists] = useState(true); // Table compatibility
   const [loading, setLoading] = useState(true);   // Initial fetch loading
   const [error, setError] = useState(null);        // Fetch error message
 
-  // ---------- Fetch Products on Mount ----------
+  // ---------- Fetch Dashboard Data on Mount ----------
   useEffect(() => {
-    const fetchProducts = async () => {
+    const fetchDashboardData = async () => {
       try {
-        const { data, error: fetchError } = await supabase
+        // 1. Fetch products
+        const { data: productsData, error: productsError } = await supabase
           .from('products')
           .select('*')
           .order('created_at', { ascending: false });
 
-        if (fetchError) throw fetchError;
+        if (productsError) throw productsError;
+        setProducts(productsData || []);
 
-        setProducts(data || []);
+        // 2. Fetch revenue logs
+        const { data: logsData, error: logsError } = await supabase
+          .from('revenue_logs')
+          .select('amount, product_id');
+
+        if (logsError) {
+          if (logsError.message?.includes('revenue_logs') || logsError.code === '42P01') {
+            setRevenueTableExists(false);
+          } else {
+            throw logsError;
+          }
+        } else {
+          setRevenueLogs(logsData || []);
+          setRevenueTableExists(true);
+        }
       } catch (err) {
-        console.error('Failed to fetch products:', err);
-        setError(err.message || 'Failed to load products.');
+        console.error('Failed to fetch dashboard data:', err);
+        setError(err.message || 'Failed to load dashboard statistics.');
       } finally {
         setLoading(false);
       }
     };
 
-    fetchProducts();
+    fetchDashboardData();
   }, []);
 
   // ---------- Delete Handler ----------
@@ -72,6 +90,20 @@ export default function AdminDashboard() {
   // ---------- Derived Stats ----------
   const totalProducts = products.length;
   const totalClicks = products.reduce((sum, p) => sum + (p.click_count || 0), 0);
+  
+  // Total Revenue
+  const totalRevenue = revenueTableExists
+    ? revenueLogs.reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0)
+    : 0;
+
+  // Average EPC (Earnings Per Click)
+  const averageEPC = totalClicks > 0 ? (totalRevenue / totalClicks) : 0;
+
+  // Map product id to revenue for fast lookups
+  const productRevenueMap = revenueLogs.reduce((acc, log) => {
+    acc[log.product_id] = (acc[log.product_id] || 0) + (parseFloat(log.amount) || 0);
+    return acc;
+  }, {});
 
   // ---------- Loading State ----------
   if (loading) {
@@ -79,7 +111,7 @@ export default function AdminDashboard() {
       <div className="flex items-center justify-center py-20">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 border-4 border-accent border-t-transparent rounded-full animate-spin" />
-          <p className="text-text-secondary text-sm">Loading products…</p>
+          <p className="text-text-secondary text-sm">Loading dashboard statistics…</p>
         </div>
       </div>
     );
@@ -98,9 +130,28 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div>
+    <div className="space-y-6">
+      {/* Setup Prompt for DB Table */}
+      {!revenueTableExists && (
+        <div className="admin-card p-4 border-l-4 border-accent bg-[#FFF9F5] flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <span className="text-xl">💡</span>
+            <div>
+              <p className="text-sm font-bold text-text-primary">Unlock Affiliate Revenue Tracking</p>
+              <p className="text-xs text-text-secondary">Configure the Supabase database to start logging sales and tracking EPC metrics.</p>
+            </div>
+          </div>
+          <Link
+            to="/admin/revenue"
+            className="text-xs font-bold text-accent hover:text-accent-hover hover:underline shrink-0"
+          >
+            Setup Now →
+          </Link>
+        </div>
+      )}
+
       {/* ========== Header Row ========== */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-text-primary tracking-tight">
             Dashboard
@@ -123,7 +174,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* ========== Stat Cards ========== */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+      <div className={`grid grid-cols-1 sm:grid-cols-${revenueTableExists ? 4 : 2} gap-4`}>
         {/* Total Products */}
         <div className="admin-card p-5 flex items-center gap-4">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-light text-accent">
@@ -132,7 +183,7 @@ export default function AdminDashboard() {
             </svg>
           </div>
           <div>
-            <p className="text-sm text-text-secondary">Total Products</p>
+            <p className="text-xs text-text-secondary font-medium">Total Products</p>
             <p className="text-2xl font-bold text-text-primary">{totalProducts}</p>
           </div>
         </div>
@@ -145,10 +196,40 @@ export default function AdminDashboard() {
             </svg>
           </div>
           <div>
-            <p className="text-sm text-text-secondary">Total Clicks</p>
+            <p className="text-xs text-text-secondary font-medium">Total Clicks</p>
             <p className="text-2xl font-bold text-text-primary">{totalClicks.toLocaleString('en-IN')}</p>
           </div>
         </div>
+
+        {/* Total Revenue */}
+        {revenueTableExists && (
+          <div className="admin-card p-5 flex items-center gap-4 border-l-4 border-badge-green">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-50 text-badge-green">
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-xs text-text-secondary font-medium">Total Revenue</p>
+              <p className="text-2xl font-bold text-text-primary">₹{totalRevenue.toLocaleString('en-IN')}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Average EPC */}
+        {revenueTableExists && (
+          <div className="admin-card p-5 flex items-center gap-4 border-l-4 border-badge-blue">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-badge-blue">
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-xs text-text-secondary font-medium">Average EPC</p>
+              <p className="text-2xl font-bold text-text-primary">₹{averageEPC.toFixed(2)}</p>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* ========== Product List ========== */}
@@ -189,12 +270,34 @@ export default function AdminDashboard() {
                 )}
               </div>
 
-              {/* Click count */}
-              <div className="flex items-center gap-1.5 text-text-secondary text-sm mb-5">
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
-                </svg>
-                <span>{(product.click_count || 0).toLocaleString('en-IN')} clicks</span>
+              {/* Click count & Earnings */}
+              <div className="space-y-1.5 text-text-secondary text-xs mb-5">
+                <div className="flex items-center gap-1.5">
+                  <svg className="h-4 w-4 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
+                  </svg>
+                  <span>{(product.click_count || 0).toLocaleString('en-IN')} clicks</span>
+                </div>
+
+                {revenueTableExists && (
+                  <>
+                    <div className="flex items-center gap-1.5 font-medium text-text-primary">
+                      <svg className="h-4 w-4 text-badge-green" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8" />
+                      </svg>
+                      <span>₹{(productRevenueMap[product.id] || 0).toFixed(2)} earned</span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 text-text-muted">
+                      <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                      </svg>
+                      <span>
+                        EPC: <span className="font-semibold text-accent">₹{((productRevenueMap[product.id] || 0) / (product.click_count || 1)).toFixed(2)}</span>
+                      </span>
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Action buttons */}

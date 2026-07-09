@@ -30,6 +30,7 @@ import AdminLogin from './pages/AdminLogin'
 import AdminDashboard from './pages/AdminDashboard'
 import AdminProductNew from './pages/AdminProductNew'
 import AdminProductEdit from './pages/AdminProductEdit'
+import AdminRevenue from './pages/AdminRevenue'
 
 export default function App() {
   return (
@@ -53,6 +54,7 @@ export default function App() {
             <Route index element={<AdminDashboard />} />
             <Route path="products/new" element={<AdminProductNew />} />
             <Route path="products/:id/edit" element={<AdminProductEdit />} />
+            <Route path="revenue" element={<AdminRevenue />} />
           </Route>
         </Route>
       </Routes>

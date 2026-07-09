@@ -1,0 +1,56 @@
+/**
+ * Layout Component — Public Page Wrapper
+ * -----------------------------------------
+ * Wraps all public pages with a sticky navbar and persistent footer.
+ * The footer contains the required affiliate disclosure.
+ *
+ * Uses <Outlet> from React Router to render child pages.
+ */
+
+import { Outlet, Link } from 'react-router-dom'
+
+export default function Layout() {
+  return (
+    <div className="min-h-screen flex flex-col">
+      {/* --- Sticky Navbar --- */}
+      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-border-light">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+          {/* Logo / Brand */}
+          <Link to="/" className="flex items-center gap-2 no-underline">
+            {/* Gradient icon */}
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-accent to-[#FF3D00] flex items-center justify-center">
+              <span className="text-white font-black text-sm">DH</span>
+            </div>
+            <span className="text-xl font-extrabold bg-gradient-to-r from-accent to-[#FF3D00] bg-clip-text text-transparent">
+              Deal Hub
+            </span>
+          </Link>
+
+          {/* Nav hint — subtle "deals updated daily" text */}
+          <span className="hidden sm:block text-xs text-text-muted font-medium">
+            🔥 Deals updated daily
+          </span>
+        </div>
+      </header>
+
+      {/* --- Page Content --- */}
+      <main className="flex-1">
+        <Outlet />
+      </main>
+
+      {/* --- Footer with Affiliate Disclosure --- */}
+      <footer className="bg-white border-t border-border-light mt-auto">
+        <div className="max-w-6xl mx-auto px-4 py-6 text-center">
+          {/* Affiliate disclosure — always visible, not hidden or tiny */}
+          <p className="text-sm text-text-secondary leading-relaxed">
+            This site contains affiliate links. I may earn a commission on qualifying
+            purchases at no extra cost to you.
+          </p>
+          <p className="text-xs text-text-muted mt-2">
+            © {new Date().getFullYear()} Deal Hub. All rights reserved.
+          </p>
+        </div>
+      </footer>
+    </div>
+  )
+}

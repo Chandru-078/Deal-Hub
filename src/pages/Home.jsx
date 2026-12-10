@@ -78,11 +78,11 @@ export default function Home() {
           Full-width gradient banner that sets the tone for the deal page.
           Uses an orange → deep-orange gradient matching the brand accent.
          ══════════════════════════════════════════════════════════════════ */}
-      <section className="bg-gradient-to-r from-[#FF6B00] to-[#CC5500] py-14 px-4 text-center text-white mb-8">
-        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight drop-shadow-md">
+      <section className="bg-gradient-to-r from-[#FF6B00] to-[#CC5500] py-10 sm:py-14 px-4 text-center text-white mb-6 sm:mb-8">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight drop-shadow-md">
           🔥 Today's Best Deals
         </h1>
-        <p className="mt-3 text-lg md:text-xl font-medium text-white/90 max-w-xl mx-auto">
+        <p className="mt-3 text-base sm:text-lg md:text-xl font-medium text-white/90 max-w-xl mx-auto">
           Handpicked discounts you don't want to miss
         </p>
       </section>
@@ -92,7 +92,7 @@ export default function Home() {
           Renders horizontally scrollable pill-style buttons.
           `activeCategory` & `setActiveCategory` control which filter is live.
          ══════════════════════════════════════════════════════════════════ */}
-      <div className="px-4 md:px-8 lg:px-16">
+      <div className="max-w-6xl mx-auto px-4">
         <CategoryFilter
           activeCategory={activeCategory}
           onCategoryChange={setActiveCategory}
@@ -102,10 +102,10 @@ export default function Home() {
       {/* ══════════════════════════════════════════════════════════════════
           Product Grid / Loading / Empty States
          ══════════════════════════════════════════════════════════════════ */}
-      <section className="px-4 md:px-8 lg:px-16 mt-8">
+      <section className="max-w-6xl mx-auto px-4 mt-6 sm:mt-8">
         {/* — Loading: render 6 skeleton cards in the same grid layout — */}
         {loading && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             {Array.from({ length: 6 }).map((_, i) => (
               <SkeletonCard key={i} />
             ))}
@@ -116,10 +116,10 @@ export default function Home() {
         {!loading && products.length === 0 && (
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <span className="text-6xl mb-4">🛒</span>
-            <h2 className="text-2xl font-bold text-gray-700">
+            <h2 className="text-2xl font-bold text-text-primary">
               No deals yet!
             </h2>
-            <p className="mt-2 text-gray-500 max-w-md">
+            <p className="mt-2 text-text-secondary max-w-md">
               We're busy hunting the best deals for you. Check back soon — amazing
               discounts are on the way!
             </p>
@@ -130,10 +130,10 @@ export default function Home() {
         {!loading && products.length > 0 && filteredProducts.length === 0 && (
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <span className="text-6xl mb-4">🔍</span>
-            <h2 className="text-2xl font-bold text-gray-700">
+            <h2 className="text-2xl font-bold text-text-primary">
               No deals found in this category
             </h2>
-            <p className="mt-2 text-gray-500">
+            <p className="mt-2 text-text-secondary">
               Try selecting a different category above.
             </p>
           </div>
@@ -141,7 +141,7 @@ export default function Home() {
 
         {/* — Filtered products grid — */}
         {!loading && filteredProducts.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             {filteredProducts.map((product, index) => (
               /*
                * Each card is wrapped in a div that applies a staggered

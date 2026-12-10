@@ -240,13 +240,13 @@ CREATE POLICY "Authenticated users can delete logs"
           <p className="text-sm text-text-secondary mt-1 font-medium">To get started tracking your earnings, please set up the database table.</p>
         </div>
 
-        <div className="admin-card p-6 border-l-4 border-accent bg-[#FFF9F5] shadow-sm">
-          <div className="flex items-start gap-4">
+        <div className="admin-card p-5 sm:p-6 border-l-4 border-accent bg-accent-light/60 dark:bg-accent-light shadow-sm">
+          <div className="flex flex-col sm:flex-row items-start gap-4">
             <span className="text-3xl mt-0.5">⚙️</span>
-            <div className="flex-1">
+            <div className="flex-1 min-w-0 w-full">
               <h2 className="text-lg font-bold text-text-primary mb-2">Step-by-step Supabase Setup Required</h2>
               <p className="text-sm text-text-secondary mb-4 leading-relaxed">
-                We need to create the <code className="bg-orange-100 text-accent font-semibold px-1.5 py-0.5 rounded text-xs font-mono">revenue_logs</code> table in your Supabase database before we can save or read transactions.
+                We need to create the <code className="bg-orange-100 dark:bg-orange-950/60 text-accent font-semibold px-1.5 py-0.5 rounded text-xs font-mono">revenue_logs</code> table in your Supabase database before we can save or read transactions.
               </p>
               
               <ol className="list-decimal list-inside text-sm text-text-secondary space-y-2 mb-6">
@@ -308,10 +308,10 @@ CREATE POLICY "Authenticated users can delete logs"
       </div>
 
       {/* ========== Stat Cards ========== */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Monthly Earnings */}
         <div className="admin-card p-5 flex items-center gap-4 border-l-4 border-[#8B5CF6]">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-50 text-[#8B5CF6]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-50 dark:bg-purple-950/40 text-[#8B5CF6] shrink-0">
             <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
@@ -324,7 +324,7 @@ CREATE POLICY "Authenticated users can delete logs"
 
         {/* Last 30 Days */}
         <div className="admin-card p-5 flex items-center gap-4 border-l-4 border-accent">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 text-accent">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-950/40 text-accent shrink-0">
             <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
@@ -337,7 +337,7 @@ CREATE POLICY "Authenticated users can delete logs"
 
         {/* Total Earnings */}
         <div className="admin-card p-5 flex items-center gap-4 border-l-4 border-badge-green">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-50 text-badge-green">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-50 dark:bg-green-950/40 text-badge-green shrink-0">
             <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
@@ -360,7 +360,7 @@ CREATE POLICY "Authenticated users can delete logs"
             </h2>
 
             {submitError && (
-              <div role="alert" className="mb-4 text-xs text-badge-red bg-red-50 p-2.5 rounded-lg border border-red-200">
+              <div role="alert" className="mb-4 text-xs text-badge-red bg-red-50 dark:bg-red-950/40 p-2.5 rounded-lg border border-red-200 dark:border-red-800/60">
                 {submitError}
               </div>
             )}
@@ -555,26 +555,26 @@ CREATE POLICY "Authenticated users can delete logs"
                   </thead>
                   <tbody className="divide-y divide-border-light text-text-primary">
                     {logs.map((item) => (
-                      <tr key={item.id} className="hover:bg-surface-hover/30">
-                        <td className="py-2.5 font-medium text-text-secondary text-left">
+                      <tr key={item.id} className="hover:bg-surface-hover/50">
+                        <td className="py-2.5 pr-3 font-medium text-text-secondary text-left whitespace-nowrap">
                           {new Date(item.created_at).toLocaleDateString('en-IN', {
                             day: 'numeric',
                             month: 'short',
                           })}
                         </td>
-                        <td className="py-2.5 max-w-[120px] sm:max-w-[180px] truncate font-semibold text-left" title={item.products?.name}>
+                        <td className="py-2.5 pr-3 max-w-[120px] sm:max-w-[180px] truncate font-semibold text-left" title={item.products?.name}>
                           {item.products?.name || 'Deleted Product'}
                         </td>
-                        <td className="py-2.5 font-semibold text-text-secondary text-left">
+                        <td className="py-2.5 pr-3 font-semibold text-text-secondary text-left whitespace-nowrap">
                           {item.source}
                         </td>
-                        <td className="py-2.5 font-bold text-badge-green font-mono text-left">
+                        <td className="py-2.5 pr-3 font-bold text-badge-green font-mono text-left whitespace-nowrap">
                           ₹{parseFloat(item.amount).toFixed(2)}
                         </td>
-                        <td className="py-2.5 hidden sm:table-cell text-text-muted truncate max-w-[120px] text-left" title={item.notes}>
+                        <td className="py-2.5 pr-3 hidden sm:table-cell text-text-muted truncate max-w-[120px] text-left" title={item.notes}>
                           {item.notes || '-'}
                         </td>
-                        <td className="py-2.5 text-center">
+                        <td className="py-2.5 text-center whitespace-nowrap">
                           <button
                             onClick={() => handleDeleteLog(item.id)}
                             className="text-[11px] text-badge-red hover:underline font-semibold cursor-pointer border-none bg-transparent px-2"

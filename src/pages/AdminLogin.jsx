@@ -14,6 +14,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import ThemeToggle from '../components/ThemeToggle';
 
 export default function AdminLogin() {
   const { user, signIn, loading: authLoading } = useAuth();
@@ -62,9 +63,13 @@ export default function AdminLogin() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface-alt px-4">
+    <div className="min-h-screen flex items-center justify-center bg-surface-alt px-4 py-12 relative">
+      <div className="fixed top-4 right-4 z-10">
+        <ThemeToggle />
+      </div>
+
       {/* Login Card */}
-      <div className="admin-card w-full max-w-md p-8">
+      <div className="admin-card w-full max-w-md p-6 sm:p-8">
 
         {/* Branding Header */}
         <div className="text-center mb-8">
@@ -85,7 +90,7 @@ export default function AdminLogin() {
         {error && (
           <div
             role="alert"
-            className="mb-6 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-badge-red flex items-start gap-2"
+            className="mb-6 rounded-lg bg-red-50 border border-red-200 dark:bg-red-950/40 dark:border-red-800/60 px-4 py-3 text-sm text-badge-red flex items-start gap-2"
           >
             <svg
               className="h-5 w-5 shrink-0 mt-0.5"

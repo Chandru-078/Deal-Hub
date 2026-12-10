@@ -133,7 +133,7 @@ export default function AdminDashboard() {
     <div className="space-y-6">
       {/* Setup Prompt for DB Table */}
       {!revenueTableExists && (
-        <div className="admin-card p-4 border-l-4 border-accent bg-[#FFF9F5] flex items-center justify-between gap-4">
+        <div className="admin-card p-4 border-l-4 border-accent bg-accent-light/60 dark:bg-accent-light flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-2.5">
             <span className="text-xl">💡</span>
             <div>
@@ -164,7 +164,7 @@ export default function AdminDashboard() {
         {/* Add Product CTA */}
         <Link
           to="/admin/products/new"
-          className="btn-deal w-auto px-5 py-2.5 text-sm no-underline"
+          className="btn-deal w-full sm:w-auto px-5 py-2.5 text-sm no-underline"
         >
           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -174,7 +174,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* ========== Stat Cards ========== */}
-      <div className={`grid grid-cols-1 sm:grid-cols-${revenueTableExists ? 4 : 2} gap-4`}>
+      <div className={`grid grid-cols-1 ${revenueTableExists ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-2'} gap-4`}>
         {/* Total Products */}
         <div className="admin-card p-5 flex items-center gap-4">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-light text-accent">
@@ -204,7 +204,7 @@ export default function AdminDashboard() {
         {/* Total Revenue */}
         {revenueTableExists && (
           <div className="admin-card p-5 flex items-center gap-4 border-l-4 border-badge-green">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-50 text-badge-green">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-50 dark:bg-green-950/40 text-badge-green">
               <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -219,7 +219,7 @@ export default function AdminDashboard() {
         {/* Average EPC */}
         {revenueTableExists && (
           <div className="admin-card p-5 flex items-center gap-4 border-l-4 border-badge-blue">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-badge-blue">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/40 text-badge-blue">
               <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
               </svg>
@@ -313,7 +313,7 @@ export default function AdminDashboard() {
                 {/* Delete button — red */}
                 <button
                   onClick={() => handleDelete(product.id, product.name)}
-                  className="flex-1 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm font-medium text-badge-red hover:bg-red-100 transition-colors cursor-pointer"
+                  className="flex-1 rounded-lg bg-red-50 border border-red-200 dark:bg-red-950/40 dark:border-red-800/60 px-3 py-2 text-sm font-medium text-badge-red hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors cursor-pointer"
                 >
                   Delete
                 </button>

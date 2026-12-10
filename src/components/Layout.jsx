@@ -8,13 +8,14 @@
  */
 
 import { Outlet, Link } from 'react-router-dom'
+import ThemeToggle from './ThemeToggle'
 
 export default function Layout() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-surface-alt text-text-primary">
       {/* --- Sticky Navbar --- */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-border-light">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <header className="sticky top-0 z-50 bg-surface/85 backdrop-blur-lg border-b border-border-light transition-colors">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
           {/* Logo / Brand */}
           <Link to="/" className="flex items-center gap-2 no-underline">
             {/* Gradient icon */}
@@ -26,10 +27,13 @@ export default function Layout() {
             </span>
           </Link>
 
-          {/* Nav hint — subtle "deals updated daily" text */}
-          <span className="hidden sm:block text-xs text-text-muted font-medium">
-            🔥 Deals updated daily
-          </span>
+          {/* Right side — nav hint + theme toggle */}
+          <div className="flex items-center gap-3">
+            <span className="hidden sm:block text-xs text-text-muted font-medium">
+              🔥 Deals updated daily
+            </span>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
@@ -39,7 +43,7 @@ export default function Layout() {
       </main>
 
       {/* --- Footer with Affiliate Disclosure --- */}
-      <footer className="bg-white border-t border-border-light mt-auto">
+      <footer className="bg-surface border-t border-border-light mt-auto transition-colors">
         <div className="max-w-6xl mx-auto px-4 py-6 text-center">
           {/* Affiliate disclosure — always visible, not hidden or tiny */}
           <p className="text-sm text-text-secondary leading-relaxed">

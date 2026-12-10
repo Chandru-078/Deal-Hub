@@ -4,6 +4,7 @@
    ============================================================ */
 
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* --- Custom Design Tokens --- */
 @theme {
@@ -49,6 +50,25 @@
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
+/* --- Dark Mode Design Token Overrides --- */
+:root.dark {
+  --color-accent-light: rgba(255, 107, 0, 0.16);
+
+  --color-surface: #161920;
+  --color-surface-alt: #0D0F14;
+  --color-surface-card: #161920;
+  --color-surface-hover: #1F2430;
+  --color-border: #2A303D;
+  --color-border-light: #222733;
+
+  --color-text-primary: #F3F4F6;
+  --color-text-secondary: #A1A9B8;
+  --color-text-muted: #70798A;
+
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-card-hover: 0 10px 25px rgba(0, 0, 0, 0.5), 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
 /* --- Base Resets & Defaults --- */
 *,
 *::before,
@@ -68,6 +88,7 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
+  transition: background-color 0.2s ease, color 0.2s ease;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -104,11 +125,14 @@ body {
 /* --- Product Card --- */
 .product-card {
   background: var(--color-surface-card);
+  border: 1px solid var(--color-border-light);
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--shadow-card);
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+              box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.2s ease,
+              border-color 0.2s ease;
   position: relative;
 }
 
@@ -231,6 +255,10 @@ select.admin-input {
   padding-right: 2.5rem;
 }
 
+.dark select.admin-input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23A1A9B8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+}
+
 /* --- Loading Skeleton Animation --- */
 @keyframes shimmer {
   0% { background-position: -200% 0; }
@@ -293,14 +321,19 @@ select.admin-input {
   left: 50%;
   transform: translateX(-50%) translateY(0);
   padding: 0.75rem 1.5rem;
-  background: var(--color-text-primary);
-  color: white;
+  background: #111827;
+  color: #FFFFFF;
   border-radius: var(--radius-pill);
   font-size: 0.85rem;
   font-weight: 600;
   z-index: 9999;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
   animation: toastIn 0.3s ease-out;
+}
+
+.dark .toast {
+  background: #F3F4F6;
+  color: #111827;
 }
 
 @keyframes toastIn {

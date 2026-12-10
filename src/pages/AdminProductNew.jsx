@@ -59,7 +59,7 @@ export default function AdminProductNew() {
       {error && (
         <div
           role="alert"
-          className="mb-6 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-badge-red flex items-start gap-2"
+          className="mb-6 rounded-lg bg-red-50 border border-red-200 dark:bg-red-950/40 dark:border-red-800/60 px-4 py-3 text-sm text-badge-red flex items-start gap-2"
         >
           <svg
             className="h-5 w-5 shrink-0 mt-0.5"

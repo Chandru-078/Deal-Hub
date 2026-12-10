@@ -95,7 +95,7 @@ export default function AdminProductEdit() {
     return (
       <div className="flex items-center justify-center py-20 px-4">
         <div className="admin-card max-w-md w-full p-8 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-3xl">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-50 dark:bg-red-950/40 text-3xl">
             ⚠️
           </div>
           <h2 className="text-lg font-semibold text-text-primary mb-2">Product Not Found</h2>
@@ -130,7 +130,7 @@ export default function AdminProductEdit() {
       {submitError && (
         <div
           role="alert"
-          className="mb-6 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-badge-red flex items-start gap-2"
+          className="mb-6 rounded-lg bg-red-50 border border-red-200 dark:bg-red-950/40 dark:border-red-800/60 px-4 py-3 text-sm text-badge-red flex items-start gap-2"
         >
           <svg
             className="h-5 w-5 shrink-0 mt-0.5"

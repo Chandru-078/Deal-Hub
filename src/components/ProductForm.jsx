@@ -213,8 +213,8 @@ export default function ProductForm({ mode = 'create', initialData = null, onSub
         </p>
       </div>
 
-      {/* --- Price and Original Price (side by side) --- */}
-      <div className="grid grid-cols-2 gap-3">
+      {/* --- Price and Original Price (side by side on sm+) --- */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label htmlFor="product-price" className="block text-sm font-semibold text-text-primary mb-1.5">
             Price (₹)

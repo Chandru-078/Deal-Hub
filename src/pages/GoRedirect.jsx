@@ -65,17 +65,17 @@ export default function GoRedirect() {
         {/* Large emoji indicator */}
         <span className="text-6xl mb-4">😕</span>
 
-        <h1 className="text-3xl font-extrabold text-gray-800">
+        <h1 className="text-3xl font-extrabold text-text-primary">
           Deal not found
         </h1>
-        <p className="mt-2 text-gray-500 max-w-md">
+        <p className="mt-2 text-text-secondary max-w-md">
           The deal you're looking for doesn't exist or may have been removed.
         </p>
 
         {/* CTA back to homepage */}
         <Link
           to="/"
-          className="mt-6 inline-block bg-[#FF6B00] hover:bg-[#e55f00] text-white font-semibold px-6 py-3 rounded-xl transition-colors"
+          className="mt-6 inline-block bg-[#FF6B00] hover:bg-[#e55f00] text-white font-semibold px-6 py-3 rounded-xl transition-colors no-underline"
         >
           ← Back to Deals
         </Link>
@@ -103,7 +103,7 @@ export default function GoRedirect() {
         aria-label="Loading"
       />
 
-      <p className="text-lg text-gray-600 font-medium">
+      <p className="text-lg text-text-secondary font-medium">
         Redirecting you to the deal…
       </p>
     </main>

@@ -331,7 +331,7 @@ export default function AdminDashboard() {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search your products…"
             aria-label="Search admin products"
-            className="admin-input pl-9"
+            className="admin-input appearance-none !pl-9"
           />
         </div>
       )}

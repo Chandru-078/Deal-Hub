@@ -91,13 +91,42 @@ export default function Home() {
   return (
     <main className="min-h-screen pb-16">
       {/* ══════════════════════════════════════════════════════════════════
-          Compact Hero Strip
-          Slim, mobile-friendly banner so visitors reach search & deals fast.
+          Borderless Minimal Hero
+          Blends seamlessly into the page with zero top/bottom rules
+          and a wide, soft ambient glow with no clipped edges.
          ══════════════════════════════════════════════════════════════════ */}
-      <section className="bg-gradient-to-r from-[#FF6B00] to-[#CC5500] py-3 sm:py-4 px-4 text-center text-white mb-4 sm:mb-6">
-        <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight drop-shadow-sm">
-          🔥 Best Deals
-        </h1>
+      <section className="relative overflow-x-clip pt-5 pb-3 sm:pt-7 sm:pb-4">
+        {/* Wide ambient glow without vertical clipping so edges fade smoothly */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 h-44 w-[44rem] max-w-[96vw] rounded-full bg-gradient-to-r from-accent/15 via-[#FF3D00]/10 to-amber-400/15 blur-3xl"
+        />
+
+        <div className="relative max-w-6xl mx-auto px-4 text-center">
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-text-primary leading-tight">
+            Discover Today&apos;s{' '}
+            <span className="relative inline-block">
+              <span className="bg-gradient-to-r from-accent via-[#FF4D00] to-[#FF3D00] bg-clip-text text-transparent">
+                Best Deals
+              </span>
+              {/* Subtle curved accent underline */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 180 12"
+                fill="none"
+                className="absolute -bottom-1.5 left-0 w-full h-2.5 text-accent/70"
+                preserveAspectRatio="none"
+              >
+                <path
+                  d="M2 9.5C45 2.5 135 2.5 178 9.5"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
+          </h1>
+        </div>
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════

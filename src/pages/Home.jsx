@@ -11,14 +11,10 @@
  *  - Staggered fade-in animation on each product card
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
 import CategoryFilter from '../components/CategoryFilter';
 import ProductCard from '../components/ProductCard';
-
-// ─── Available filter categories ────────────────────────────────────────────
-// 'All' acts as the reset option; remaining items map to the `category` column.
-const CATEGORIES = ['All', 'Electronics', 'Fashion', 'Home', 'Beauty', 'Mobiles', 'Other'];
 
 /**
  * SkeletonCard
@@ -34,7 +30,8 @@ export default function Home() {
   // ─── Component state ────────────────────────────────────────────────────
   const [products, setProducts] = useState([]);        // All products from DB
   const [loading, setLoading] = useState(true);         // Data-fetch loading flag
-  const [activeCategory, setActiveCategory] = useState('All'); // Current filter
+  const [activeCategory, setActiveCategory] = useState('Fashion'); // Default active filter
+  const [searchQuery, setSearchQuery] = useState('');   // Live search input
 
   // ─── Fetch products once on mount ───────────────────────────────────────
   useEffect(() => {
@@ -63,40 +60,101 @@ export default function Home() {
     fetchProducts();
   }, []);
 
-  // ─── Client-side filtering ──────────────────────────────────────────────
-  // When "All" is selected we show every product; otherwise match category.
-  const filteredProducts =
-    activeCategory === 'All'
-      ? products
-      : products.filter((p) => p.category === activeCategory);
+  // ─── Client-side filtering (active status + category + live search) ────
+  // Only show active deals (treats missing is_active column as active)
+  const activeProducts = useMemo(
+    () => products.filter((p) => p.is_active !== false),
+    [products]
+  );
+
+  const filteredProducts = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    return activeProducts.filter((p) => {
+      const matchesCategory =
+        activeCategory === 'All' || p.category === activeCategory;
+      if (!matchesCategory) return false;
+
+      if (!query) return true;
+
+      return (
+        p.name?.toLowerCase().includes(query) ||
+        p.short_review?.toLowerCase().includes(query) ||
+        p.category?.toLowerCase().includes(query) ||
+        p.badge_text?.toLowerCase().includes(query) ||
+        p.slug?.toLowerCase().includes(query)
+      );
+    });
+  }, [activeProducts, activeCategory, searchQuery]);
 
   // ─── Render ─────────────────────────────────────────────────────────────
   return (
     <main className="min-h-screen pb-16">
       {/* ══════════════════════════════════════════════════════════════════
-          Hero Section
-          Full-width gradient banner that sets the tone for the deal page.
-          Uses an orange → deep-orange gradient matching the brand accent.
+          Compact Hero Strip
+          Slim, mobile-friendly banner so visitors reach search & deals fast.
          ══════════════════════════════════════════════════════════════════ */}
-      <section className="bg-gradient-to-r from-[#FF6B00] to-[#CC5500] py-10 sm:py-14 px-4 text-center text-white mb-6 sm:mb-8">
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight drop-shadow-md">
-          🔥 Today's Best Deals
+      <section className="bg-gradient-to-r from-[#FF6B00] to-[#CC5500] py-3 sm:py-4 px-4 text-center text-white mb-4 sm:mb-6">
+        <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight drop-shadow-sm">
+          🔥 Best Deals
         </h1>
-        <p className="mt-3 text-base sm:text-lg md:text-xl font-medium text-white/90 max-w-xl mx-auto">
-          Handpicked discounts you don't want to miss
-        </p>
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════
-          Category Filter Bar
-          Renders horizontally scrollable pill-style buttons.
-          `activeCategory` & `setActiveCategory` control which filter is live.
+          Search Bar + Category Filter Bar
+          Live search filters dynamically on every keystroke; category pills
+          filter by category.
          ══════════════════════════════════════════════════════════════════ */}
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-6xl mx-auto px-4 space-y-3">
+        <div className="relative max-w-xl mx-auto sm:mx-0">
+          <svg
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"
+            />
+          </svg>
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search deals by product name, brand, or keyword…"
+            aria-label="Search deals"
+            className="w-full rounded-full border border-border bg-surface pl-10 pr-10 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 transition-colors"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-text-muted hover:text-text-primary hover:bg-surface-hover transition-colors cursor-pointer bg-transparent border-none"
+            >
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          )}
+        </div>
+
         <CategoryFilter
           activeCategory={activeCategory}
           onCategoryChange={setActiveCategory}
         />
+
+        {!loading && activeProducts.length > 0 && (searchQuery.trim() || activeCategory !== 'All') && (
+          <p className="text-xs text-text-secondary">
+            Showing <span className="font-semibold text-text-primary">{filteredProducts.length}</span>{' '}
+            {filteredProducts.length === 1 ? 'deal' : 'deals'}
+            {activeCategory !== 'All' ? ` in ${activeCategory}` : ''}
+            {searchQuery.trim() ? ` matching "${searchQuery.trim()}"` : ''}
+          </p>
+        )}
       </div>
 
       {/* ══════════════════════════════════════════════════════════════════
@@ -112,8 +170,8 @@ export default function Home() {
           </div>
         )}
 
-        {/* — No products exist at all (DB is empty) — */}
-        {!loading && products.length === 0 && (
+        {/* — No active products exist at all — */}
+        {!loading && activeProducts.length === 0 && (
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <span className="text-6xl mb-4">🛒</span>
             <h2 className="text-2xl font-bold text-text-primary">
@@ -126,16 +184,26 @@ export default function Home() {
           </div>
         )}
 
-        {/* — Products exist but current filter yields nothing — */}
-        {!loading && products.length > 0 && filteredProducts.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-24 text-center">
+        {/* — Products exist but current search/category filter yields nothing — */}
+        {!loading && activeProducts.length > 0 && filteredProducts.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-20 text-center">
             <span className="text-6xl mb-4">🔍</span>
             <h2 className="text-2xl font-bold text-text-primary">
-              No deals found in this category
+              No matching deals found
             </h2>
             <p className="mt-2 text-text-secondary">
-              Try selecting a different category above.
+              Try a different product name or reset your filters.
             </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setActiveCategory('All');
+              }}
+              className="mt-4 rounded-full border border-border bg-surface px-4 py-2 text-xs font-semibold text-text-primary hover:border-accent hover:text-accent transition-colors cursor-pointer"
+            >
+              Reset filters
+            </button>
           </div>
         )}
 

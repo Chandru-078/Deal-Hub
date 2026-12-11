@@ -40,12 +40,12 @@ export default function ProductCard({ product }) {
       )}
 
       {/* --- Product Image --- */}
-      <div className="relative overflow-hidden bg-surface-alt aspect-square">
+      <div className="relative overflow-hidden bg-surface-alt aspect-square p-2">
         <img
           src={image_url}
           alt={name}
           loading="lazy"
-          className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+          className="w-full h-full object-contain transition-transform duration-500 hover:scale-105"
           onError={(e) => {
             // Fallback if image fails to load
             e.target.src = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Crect fill='%23F3F4F6' width='400' height='400'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%239CA3AF' font-family='sans-serif' font-size='16'%3EImage not available%3C/text%3E%3C/svg%3E`
@@ -92,7 +92,13 @@ export default function ProductCard({ product }) {
           )}
 
           {/* CTA — always links to /go/:slug for click tracking */}
-          <Link to={`/go/${slug}`} className="btn-deal" id={`deal-btn-${slug}`}>
+          <Link
+            to={`/go/${slug}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-deal"
+            id={`deal-btn-${slug}`}
+          >
             Get this deal
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="inline-block">
               <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>

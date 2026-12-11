@@ -183,11 +183,11 @@ export default function ProductForm({ mode = 'create', initialData = null, onSub
         {errors.image_url && <p className="text-badge-red text-xs mt-1">{errors.image_url}</p>}
         {/* Live image preview */}
         {formData.image_url && (
-          <div className="mt-2 w-20 h-20 rounded-lg overflow-hidden border border-border bg-surface-alt">
+          <div className="mt-2 w-20 h-20 rounded-lg overflow-hidden border border-border bg-surface-alt p-1">
             <img
               src={formData.image_url}
               alt="Preview"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-contain"
               onError={(e) => { e.target.style.display = 'none' }}
             />
           </div>

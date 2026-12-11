@@ -22,8 +22,14 @@ export default function AdminDashboard() {
   const [products, setProducts] = useState([]);  // Product list
   const [revenueLogs, setRevenueLogs] = useState([]); // Revenue logs
   const [revenueTableExists, setRevenueTableExists] = useState(true); // Table compatibility
+  const [needsActiveColumn, setNeedsActiveColumn] = useState(false); // Missing is_active column prompt
+  const [togglingId, setTogglingId] = useState(null); // Product currently toggling status
+  const [searchQuery, setSearchQuery] = useState(''); // Admin product search
   const [loading, setLoading] = useState(true);   // Initial fetch loading
   const [error, setError] = useState(null);        // Fetch error message
+
+  const activeColumnSql =
+    'ALTER TABLE products ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT true;';
 
   // ---------- Fetch Dashboard Data on Mount ----------
   useEffect(() => {
@@ -64,6 +70,41 @@ export default function AdminDashboard() {
     fetchDashboardData();
   }, []);
 
+  // ---------- Toggle Active/Hidden Handler ----------
+  const handleToggleActive = async (product) => {
+    const nextActive = product.is_active === false;
+    setTogglingId(product.id);
+
+    try {
+      const { error: updateError } = await supabase
+        .from('products')
+        .update({ is_active: nextActive })
+        .eq('id', product.id);
+
+      if (updateError) {
+        if (
+          updateError.code === '42703' ||
+          updateError.code === 'PGRST204' ||
+          updateError.message?.includes('is_active')
+        ) {
+          setNeedsActiveColumn(true);
+          return;
+        }
+        throw updateError;
+      }
+
+      setProducts((prev) =>
+        prev.map((p) => (p.id === product.id ? { ...p, is_active: nextActive } : p))
+      );
+      setNeedsActiveColumn(false);
+    } catch (err) {
+      console.error('Failed to toggle product status:', err);
+      alert('Failed to update product visibility. Please try again.');
+    } finally {
+      setTogglingId(null);
+    }
+  };
+
   // ---------- Delete Handler ----------
   const handleDelete = async (id, name) => {
     const confirmed = window.confirm(
@@ -86,6 +127,18 @@ export default function AdminDashboard() {
       alert('Failed to delete the product. Please try again.');
     }
   };
+
+  // Filter products in admin search
+  const filteredProducts = searchQuery.trim()
+    ? products.filter((p) => {
+        const q = searchQuery.trim().toLowerCase();
+        return (
+          p.name?.toLowerCase().includes(q) ||
+          p.category?.toLowerCase().includes(q) ||
+          p.slug?.toLowerCase().includes(q)
+        );
+      })
+    : products;
 
   // ---------- Derived Stats ----------
   const totalProducts = products.length;
@@ -131,6 +184,30 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-6">
+      {/* Setup Prompt for is_active column (only shown if toggled before SQL is run) */}
+      {needsActiveColumn && (
+        <div className="admin-card p-4 border-l-4 border-accent bg-accent-light/60 dark:bg-accent-light space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <p className="text-sm font-bold text-text-primary">One-Time SQL Needed for Hide/Active Toggle</p>
+              <p className="text-xs text-text-secondary">
+                Run this line in your Supabase <strong>SQL Editor</strong> to enable hiding expired deals without deleting revenue stats:
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigator.clipboard?.writeText(activeColumnSql)}
+              className="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-semibold hover:bg-accent-hover transition-colors cursor-pointer border-none shrink-0"
+            >
+              Copy SQL
+            </button>
+          </div>
+          <pre className="rounded-lg bg-gray-950 text-gray-100 p-3 text-xs font-mono overflow-x-auto select-all m-0">
+            {activeColumnSql}
+          </pre>
+        </div>
+      )}
+
       {/* Setup Prompt for DB Table */}
       {!revenueTableExists && (
         <div className="admin-card p-4 border-l-4 border-accent bg-accent-light/60 dark:bg-accent-light flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
@@ -233,6 +310,32 @@ export default function AdminDashboard() {
       </div>
 
       {/* ========== Product List ========== */}
+      {products.length > 0 && (
+        <div className="relative max-w-md">
+          <svg
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"
+            />
+          </svg>
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search your products…"
+            aria-label="Search admin products"
+            className="admin-input pl-9"
+          />
+        </div>
+      )}
+
       {products.length === 0 ? (
         /* ---------- Empty State ---------- */
         <div className="admin-card p-12 text-center">
@@ -250,17 +353,39 @@ export default function AdminDashboard() {
         </div>
       ) : (
         /* ---------- Product Cards Grid ---------- */
+        filteredProducts.length === 0 ? (
+          <div className="admin-card p-10 text-center">
+            <p className="text-sm font-semibold text-text-primary">No matching products</p>
+            <p className="text-xs text-text-secondary mt-1">Try a different search term.</p>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {products.map((product) => (
+          {filteredProducts.map((product) => {
+            const isActive = product.is_active !== false;
+
+            return (
             <div
               key={product.id}
-              className="admin-card p-5 flex flex-col justify-between hover:border-accent/30 transition-colors"
+              className={`admin-card p-5 flex flex-col justify-between hover:border-accent/30 transition-colors ${
+                !isActive ? 'opacity-70' : ''
+              }`}
             >
-              {/* Top section: name + category */}
+              {/* Top section: name + category + visibility status */}
               <div className="mb-4">
-                <h3 className="text-base font-semibold text-text-primary truncate" title={product.name}>
-                  {product.name}
-                </h3>
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="text-base font-semibold text-text-primary truncate" title={product.name}>
+                    {product.name}
+                  </h3>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                      isActive
+                        ? 'bg-green-50 text-badge-green dark:bg-green-950/40'
+                        : 'bg-surface-hover text-text-muted'
+                    }`}
+                  >
+                    {isActive ? 'Active' : 'Hidden'}
+                  </span>
+                </div>
 
                 {/* Category badge */}
                 {product.category && (
@@ -302,25 +427,38 @@ export default function AdminDashboard() {
 
               {/* Action buttons */}
               <div className="flex items-center gap-2">
+                {/* Toggle Active/Hidden */}
+                <button
+                  type="button"
+                  disabled={togglingId === product.id}
+                  onClick={() => handleToggleActive(product)}
+                  className="flex-1 rounded-lg border border-border px-2.5 py-2 text-xs font-medium text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors cursor-pointer bg-transparent disabled:opacity-50"
+                >
+                  {togglingId === product.id ? '…' : isActive ? 'Hide' : 'Activate'}
+                </button>
+
                 {/* Edit button — subtle outline */}
                 <Link 
                   to={`/admin/products/${product.id}/edit`}
-                  className="flex-1 text-center rounded-lg border border-border px-3 py-2 text-sm font-medium text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors no-underline"
+                  className="flex-1 text-center rounded-lg border border-border px-2.5 py-2 text-xs font-medium text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors no-underline"
                 >
                   Edit
                 </Link>
 
                 {/* Delete button — red */}
                 <button
+                  type="button"
                   onClick={() => handleDelete(product.id, product.name)}
-                  className="flex-1 rounded-lg bg-red-50 border border-red-200 dark:bg-red-950/40 dark:border-red-800/60 px-3 py-2 text-sm font-medium text-badge-red hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors cursor-pointer"
+                  className="flex-1 rounded-lg bg-red-50 border border-red-200 dark:bg-red-950/40 dark:border-red-800/60 px-2.5 py-2 text-xs font-medium text-badge-red hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors cursor-pointer"
                 >
                   Delete
                 </button>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
+        )
       )}
     </div>
   );

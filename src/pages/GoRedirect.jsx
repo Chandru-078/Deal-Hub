@@ -14,7 +14,7 @@
  *    so the redirect feels intentional rather than broken.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 
@@ -23,26 +23,42 @@ export default function GoRedirect() {
   const { slug } = useParams();
 
   // ─── Component state ────────────────────────────────────────────────────
-  const [notFound, setNotFound] = useState(false); // Flipped if slug has no match
+  const [notFound, setNotFound] = useState(false); // Flipped if slug has no match or is inactive
+  const trackedSlugRef = useRef(null);
 
-  // ─── Redirect logic (runs once on mount) ────────────────────────────────
+  // ─── Redirect logic (runs once per slug) ────────────────────────────────
   useEffect(() => {
+    let cancelled = false;
+
     const handleRedirect = async () => {
       try {
-        // Step 1 — Increment the click counter via a Supabase database function.
-        // We fire-and-forget the RPC; even if it fails we still want to redirect.
-        await supabase.rpc('increment_click', { product_slug: slug });
-
-        // Step 2 — Fetch the affiliate link for this product slug.
-        const { data: product, error } = await supabase
+        // Fetch the product first/in parallel with click tracking (avoid double-counting in StrictMode)
+        const productPromise = supabase
           .from('products')
-          .select('affiliate_link')
+          .select('*')
           .eq('slug', slug)
           .single();
 
-        // Step 3 — Redirect or show "not found".
-        if (error || !product) {
-          console.error('Product not found for slug:', slug, error?.message);
+        const clickPromise =
+          trackedSlugRef.current !== slug
+            ? (() => {
+                trackedSlugRef.current = slug;
+                return supabase.rpc('increment_click', { product_slug: slug });
+              })()
+            : Promise.resolve();
+
+        const [{ data: product, error }] = await Promise.all([
+          productPromise,
+          clickPromise,
+        ]);
+
+        if (cancelled) return;
+
+        // Redirect or show "not found" (including hidden/expired deals)
+        if (error || !product || product.is_active === false) {
+          if (error) {
+            console.error('Product not found for slug:', slug, error.message);
+          }
           setNotFound(true);
           return;
         }
@@ -50,12 +66,18 @@ export default function GoRedirect() {
         // Hard redirect to the external affiliate URL
         window.location.href = product.affiliate_link;
       } catch (err) {
-        console.error('Unexpected error during redirect:', err);
-        setNotFound(true);
+        if (!cancelled) {
+          console.error('Unexpected error during redirect:', err);
+          setNotFound(true);
+        }
       }
     };
 
     handleRedirect();
+
+    return () => {
+      cancelled = true;
+    };
   }, [slug]);
 
   // ─── "Deal not found" fallback UI ──────────────────────────────────────
@@ -66,10 +88,10 @@ export default function GoRedirect() {
         <span className="text-6xl mb-4">😕</span>
 
         <h1 className="text-3xl font-extrabold text-text-primary">
-          Deal not found
+          Deal not found or expired
         </h1>
         <p className="mt-2 text-text-secondary max-w-md">
-          The deal you're looking for doesn't exist or may have been removed.
+          The deal you're looking for has expired, doesn't exist, or may have been removed.
         </p>
 
         {/* CTA back to homepage */}

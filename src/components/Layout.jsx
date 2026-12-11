@@ -44,13 +44,13 @@ export default function Layout() {
 
       {/* --- Footer with Affiliate Disclosure --- */}
       <footer className="bg-surface border-t border-border-light mt-auto transition-colors">
-        <div className="max-w-6xl mx-auto px-4 py-6 text-center">
+        <div className="max-w-6xl mx-auto px-2 py-4 text-center">
           {/* Affiliate disclosure — always visible, not hidden or tiny */}
-          <p className="text-sm text-text-secondary leading-relaxed">
+          {/* <p className="text-sm text-text-secondary leading-relaxed">
             This site contains affiliate links. I may earn a commission on qualifying
             purchases at no extra cost to you.
-          </p>
-          <p className="text-xs text-text-muted mt-2">
+          </p> */}
+          <p className="text-xs text-text-muted mt-1">
             © {new Date().getFullYear()} Deal Hub. All rights reserved.
           </p>
         </div>

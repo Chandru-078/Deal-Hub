@@ -23,7 +23,7 @@ import ProductCard from '../components/ProductCard';
  * shimmer / pulse animation defined in the project's CSS layer.
  */
 const SkeletonCard = () => (
-  <div className="skeleton rounded-2xl h-80 w-full" />
+  <div className="skeleton rounded-2xl h-64 sm:h-80 w-full" />
 );
 
 export default function Home() {
@@ -134,7 +134,7 @@ export default function Home() {
           Live search filters dynamically on every keystroke; category pills
           filter by category.
          ══════════════════════════════════════════════════════════════════ */}
-      <div className="max-w-6xl mx-auto px-4 space-y-3">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 space-y-3">
         <div className="relative max-w-xl mx-auto sm:mx-0">
           <svg
             className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted"
@@ -189,11 +189,11 @@ export default function Home() {
       {/* ══════════════════════════════════════════════════════════════════
           Product Grid / Loading / Empty States
          ══════════════════════════════════════════════════════════════════ */}
-      <section className="max-w-6xl mx-auto px-4 mt-6 sm:mt-8">
-        {/* — Loading: render 6 skeleton cards in the same grid layout — */}
+      <section className="max-w-7xl mx-auto px-3 sm:px-4 mt-5 sm:mt-8">
+        {/* — Loading: render skeleton cards in the same responsive grid — */}
         {loading && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-            {Array.from({ length: 6 }).map((_, i) => (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5">
+            {Array.from({ length: 10 }).map((_, i) => (
               <SkeletonCard key={i} />
             ))}
           </div>
@@ -238,7 +238,7 @@ export default function Home() {
 
         {/* — Filtered products grid — */}
         {!loading && filteredProducts.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5">
             {filteredProducts.map((product, index) => (
               /*
                * Each card is wrapped in a div that applies a staggered
